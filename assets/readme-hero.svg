@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="Faridpur Bus Simulator">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#102A24"/>
+      <stop offset="0.62" stop-color="#0B6E4F"/>
+      <stop offset="1" stop-color="#12805c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F2B705"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+    </linearGradient>
+    <clipPath id="round"><rect width="1200" height="420" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="1200" height="420" fill="url(#sky)"/>
+    <!-- sun -->
+    <circle cx="1052" cy="86" r="44" fill="#F2B705" opacity="0.92">
+      <animate attributeName="r" values="42;48;42" dur="4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.85;1;0.85" dur="4s" repeatCount="indefinite"/>
+    </circle>
+    <!-- skyline -->
+    <g fill="#0a211b" opacity="0.55">
+      <rect x="0" y="238" width="90" height="96"/><rect x="104" y="206" width="70" height="128"/>
+      <rect x="188" y="252" width="110" height="82"/><rect x="880" y="222" width="84" height="112"/>
+      <rect x="978" y="192" width="66" height="142"/><rect x="1058" y="244" width="142" height="90"/>
+    </g>
+    <g fill="#F2B705" opacity="0.75">
+      <rect x="122" y="226" width="10" height="12"/><rect x="146" y="252" width="10" height="12"/>
+      <rect x="996" y="214" width="10" height="12"/><rect x="1018" y="244" width="10" height="12"/>
+      <rect x="900" y="246" width="10" height="12"/>
+    </g>
+    <!-- road -->
+    <rect x="0" y="334" width="1200" height="86" fill="#102A24"/>
+    <g fill="#F2B705">
+      <g>
+        <animateTransform attributeName="transform" type="translate" from="0 0" to="-160 0" dur="0.9s" repeatCount="indefinite"/>
+        <rect x="0" y="372" width="84" height="9" rx="4"/><rect x="160" y="372" width="84" height="9" rx="4"/>
+        <rect x="320" y="372" width="84" height="9" rx="4"/><rect x="480" y="372" width="84" height="9" rx="4"/>
+        <rect x="640" y="372" width="84" height="9" rx="4"/><rect x="800" y="372" width="84" height="9" rx="4"/>
+        <rect x="960" y="372" width="84" height="9" rx="4"/><rect x="1120" y="372" width="84" height="9" rx="4"/>
+        <rect x="1280" y="372" width="84" height="9" rx="4"/>
+      </g>
+    </g>
+    <!-- bus -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="1.6s" repeatCount="indefinite"/>
+      <rect x="828" y="150" width="238" height="196" rx="30" fill="#FFFBF0"/>
+      <rect x="828" y="282" width="238" height="64" rx="30" fill="url(#gold)"/>
+      <rect x="828" y="282" width="238" height="30" fill="url(#gold)"/>
+      <rect x="884" y="128" width="126" height="34" rx="14" fill="#FFFBF0"/>
+      <rect x="862" y="168" width="170" height="36" rx="10" fill="#102A24"/>
+      <text x="947" y="195" text-anchor="middle" font-family="'Noto Sans Bengali',sans-serif" font-size="25" font-weight="700" fill="#F2B705">ফরিদপুর</text>
+      <rect x="852" y="216" width="86" height="58" rx="12" fill="#9ecdd6"/>
+      <rect x="956" y="216" width="86" height="58" rx="12" fill="#9ecdd6"/>
+      <path d="M872 268 L922 222" stroke="#102A24" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+      <path d="M976 268 L1026 222" stroke="#102A24" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+      <rect x="896" y="282" width="102" height="24" rx="8" fill="#102A24"/>
+      <text x="947" y="300" text-anchor="middle" font-family="'Noto Sans Bengali',sans-serif" font-size="17" font-weight="700" fill="#F2B705">আলিপুর</text>
+      <circle cx="876" cy="322" r="17" fill="#FFFBF0" stroke="#102A24" stroke-width="5"/>
+      <circle cx="1018" cy="322" r="17" fill="#FFFBF0" stroke="#102A24" stroke-width="5"/>
+      <rect x="916" y="314" width="62" height="20" rx="7" fill="#102A24"/>
+      <path d="M828 206 L798 192" stroke="#FFFBF0" stroke-width="9" stroke-linecap="round"/>
+      <path d="M1066 206 L1096 192" stroke="#FFFBF0" stroke-width="9" stroke-linecap="round"/>
+      <rect x="784" y="166" width="22" height="52" rx="10" fill="#FFFBF0"/>
+      <rect x="1088" y="166" width="22" height="52" rx="10" fill="#FFFBF0"/>
+    </g>
+    <!-- title -->
+    <text x="72" y="128" font-family="'Noto Sans Bengali',sans-serif" font-size="62" font-weight="800" fill="#FFFBF0">ফরিদপুর বাস সিমুলেটর</text>
+    <text x="74" y="172" font-family="Inter,Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="6" fill="#F2B705">FARIDPUR BUS SIMULATOR</text>
+    <text x="74" y="222" font-family="'Noto Sans Bengali',sans-serif" font-size="27" fill="#e8f3ec">নিজের জেলার রাস্তায়, আসল রুটে বাস চালাও।</text>
+    <!-- route line -->
+    <g>
+      <line x1="76" y1="282" x2="688" y2="282" stroke="#FFFBF0" stroke-width="4" opacity="0.65"/>
+      <g fill="#F2B705">
+        <circle cx="76" cy="282" r="9"><animate attributeName="r" values="8;12;8" dur="2.4s" begin="0s" repeatCount="indefinite"/></circle>
+        <circle cx="178" cy="282" r="8"><animate attributeName="r" values="7;11;7" dur="2.4s" begin="0.3s" repeatCount="indefinite"/></circle>
+        <circle cx="280" cy="282" r="8"><animate attributeName="r" values="7;11;7" dur="2.4s" begin="0.6s" repeatCount="indefinite"/></circle>
+        <circle cx="382" cy="282" r="8"><animate attributeName="r" values="7;11;7" dur="2.4s" begin="0.9s" repeatCount="indefinite"/></circle>
+        <circle cx="484" cy="282" r="8"><animate attributeName="r" values="7;11;7" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle>
+        <circle cx="586" cy="282" r="8"><animate attributeName="r" values="7;11;7" dur="2.4s" begin="1.5s" repeatCount="indefinite"/></circle>
+        <circle cx="688" cy="282" r="10"><animate attributeName="r" values="9;13;9" dur="2.4s" begin="1.8s" repeatCount="indefinite"/></circle>
+      </g>
+      <text x="76" y="316" font-family="'Noto Sans Bengali',sans-serif" font-size="19" fill="#e8f3ec">নতুন বাস স্ট্যান্ড</text>
+      <text x="688" y="316" text-anchor="end" font-family="'Noto Sans Bengali',sans-serif" font-size="19" fill="#e8f3ec">আলিপুর</text>
+    </g>
+  </g>
+</svg>

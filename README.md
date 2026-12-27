@@ -1,0 +1,110 @@
+<div align="center">
+
+<img src="assets/readme-hero.svg" alt="Faridpur Bus Simulator" width="100%"/>
+
+# ফরিদপুর বাস সিমুলেটর
+
+### Faridpur Bus Simulator
+
+**Drive a city bus on a real route through Faridpur, Bangladesh — pick up
+passengers, keep to the schedule, and beat the rival bus to every stop.**
+
+[![Status](https://img.shields.io/badge/status-in%20development-F2B705?style=for-the-badge&labelColor=102A24)](REQUIREMENT.md)
+[![Platform](https://img.shields.io/badge/platform-desktop%20browser-0B6E4F?style=for-the-badge&labelColor=102A24)](#tech-stack)
+[![Stack](https://img.shields.io/badge/React%20%2B%20Vite%20%2B%20Three.js-TypeScript-0B6E4F?style=for-the-badge&labelColor=102A24)](#tech-stack)
+[![Hosting](https://img.shields.io/badge/hosting-Vercel-102A24?style=for-the-badge&labelColor=0B6E4F)](#tech-stack)
+
+**Production domain:** [faridpurbussimulator.vabobd.top](https://faridpurbussimulator.vabobd.top)
+*(for now — a paid domain comes later if the player base grows)*
+
+</div>
+
+---
+
+## About
+
+Faridpur Bus Simulator is a realistic bus simulator set in **Faridpur
+city** — the creator's own district. One trip takes you from the New Bus
+Stand to Alipur on the **exact real map at real distances**, through
+crossings and landmarks every Faridpur local knows.
+
+It is not just driving. At every stop, passengers are waiting — and a
+**rival bus runs the same route**. Reach the stop first and the
+passengers are yours. Arrive second and the stop is empty.
+
+## The route
+
+| # | Stop | |
+|---|------|---|
+| 1 | রাজবাড়ী রাস্তার মোড় | Rajbari road crossing |
+| 2 | **নতুন বাস স্ট্যান্ড** | **New Bus Stand — trip starts here** |
+| 3 | ভাঙ্গা রাস্তার মোড় | Bhanga road crossing |
+| 4 | মেডিকেল | Medical |
+| 5 | চরকমলাপুর | Char Kamalapur |
+| 6 | রাজেন্দ্র কলেজ | Rajendra College |
+| 7 | টেপাখোলা | Tepakhola |
+| 8 | **আলিপুর** | **Alipur — end of the route** |
+
+## Features
+
+- **Real map, real distance** — the actual Faridpur road layout, no
+  compressed or hand-arranged substitute route.
+- **Passengers + schedule + race** — board and drop off passengers,
+  collect fares, run on time, and contest every stop with the rival bus.
+- **Two cameras** — cockpit view from the driver's seat and external
+  view, toggled with `C`.
+- **Two control modes** — an easy mode anyone can play instantly, and a
+  simulator mode with engine start, manual gears, indicators, handbrake,
+  and working mirrors.
+- **Real Bangladesh time** — morning in the game when it is morning in
+  Bangladesh, sunset in the afternoon, streetlights and headlights at
+  night, wherever in the world you play from.
+- **A living street** — rickshaws, battery autos, motorcycles, CNGs,
+  trucks, pedestrians, shop crowds, and a helper calling the stops:
+  *"আলিপুর! আলিপুর! রাজেন্দ্র কলেজ!"*
+- **Trip report card** — every trip ends with a shareable card: time,
+  earnings, passengers, race result. *"আমাকে হারাতে পারবে?"*
+
+## Status
+
+Built step by step, with each phase played and approved before the next
+begins. Full plan in [REQUIREMENT.md](REQUIREMENT.md).
+
+| Phase | Scope | State |
+|-------|-------|-------|
+| Branding | Domain, logo, icon, identity | ✅ Done |
+| 1 | Real map + bus driving | ⏳ Next |
+| 2 | Passengers, schedule, rival race | Planned |
+| 3 | Living street + simulator controls | Planned |
+| 4 | Polish, trip card, launch | Planned |
+| Later | Windows app | Planned |
+
+## Tech stack
+
+- **React + Vite + TypeScript** — shell, menus, HUD
+- **Three.js** — the 3D game (plain Three.js, no per-frame React state)
+- **Vercel** — static hosting, no backend in v1
+- **Windows app** later, by wrapping the same web build
+
+## Branding
+
+<div align="center">
+<img src="public/branding/app-icon-192.png" alt="App icon" width="128"/>
+</div>
+
+Final logo: detailed bus front with a gold **"ফরিদপুর"** name board.
+Palette: green `#0B6E4F` · dark `#102A24` · gold `#F2B705` · cream
+`#FFFBF0`. Typography: Noto Sans Bengali + Inter.
+
+See [BRANDING.md](BRANDING.md) for the full identity, exported icons in
+[`public/branding/`](public/branding/), and the editable source in
+[Figma](https://www.figma.com/design/wK1hznCbmKbdXgMbjlrCWE).
+
+## Documents
+
+- [REQUIREMENT.md](REQUIREMENT.md) — locked decisions, gameplay, phases
+- [BRANDING.md](BRANDING.md) — logo, colors, typography, assets
+
+## License
+
+To be decided. All rights reserved until a license is added.
