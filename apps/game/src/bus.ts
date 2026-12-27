@@ -82,7 +82,7 @@ function headerTexture() {
 }
 
 /** Lower front panel: আলিপুর route board, grille, plate, livery bands. */
-function frontLowerTexture() {
+function frontLowerTexture(primary: string) {
   return canvasTex(1024, 760, (g) => {
     g.fillStyle = CREAM;
     g.fillRect(0, 0, 1024, 760);
@@ -96,7 +96,7 @@ function frontLowerTexture() {
     g.textBaseline = "middle";
     g.fillText("আলিপুর", 512, 96);
     // green band
-    g.fillStyle = GREEN;
+    g.fillStyle = primary;
     g.fillRect(0, 196, 1024, 120);
     g.fillStyle = GOLD;
     g.fillRect(0, 316, 1024, 26);
@@ -123,7 +123,7 @@ function frontLowerTexture() {
   });
 }
 
-function sideTexture(withDoorGap: boolean) {
+function sideTexture(withDoorGap: boolean, primary: string) {
   return canvasTex(2048, 560, (g) => {
     g.fillStyle = CREAM;
     g.fillRect(0, 0, 2048, 560);
@@ -159,7 +159,7 @@ function sideTexture(withDoorGap: boolean) {
       }
     }
     // livery: green band + gold stripe
-    g.fillStyle = GREEN;
+    g.fillStyle = primary;
     g.fillRect(0, 300, 2048, 132);
     g.fillStyle = GOLD;
     g.fillRect(0, 432, 2048, 30);
@@ -181,7 +181,7 @@ function sideTexture(withDoorGap: boolean) {
   });
 }
 
-function rearTexture() {
+function rearTexture(primary: string) {
   return canvasTex(1024, 1280, (g) => {
     g.fillStyle = CREAM;
     g.fillRect(0, 0, 1024, 1280);
@@ -201,7 +201,7 @@ function rearTexture() {
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText("ফরিদপুর", 512, 560);
-    g.fillStyle = GREEN;
+    g.fillStyle = primary;
     g.fillRect(0, 660, 1024, 170);
     g.fillStyle = GOLD;
     g.fillRect(0, 830, 1024, 34);
@@ -224,7 +224,7 @@ function rearTexture() {
   });
 }
 
-function doorTexture() {
+function doorTexture(primary: string) {
   return canvasTex(384, 1024, (g) => {
     g.fillStyle = CREAM;
     g.fillRect(0, 0, 384, 1024);
@@ -241,7 +241,7 @@ function doorTexture() {
       roundRect(g, x, 40, 160, 430, 14);
       g.stroke();
     }
-    g.fillStyle = GREEN;
+    g.fillStyle = primary;
     g.fillRect(0, 540, 384, 240);
     g.fillStyle = GOLD;
     g.fillRect(0, 780, 384, 30);
@@ -396,7 +396,7 @@ function fabricTexture(): THREE.CanvasTexture {
   });
 }
 
-export function buildBus(): BusModel {
+export function buildBus(primary = GREEN): BusModel {
   const group = new THREE.Group();
   group.rotation.order = "YXZ";
   const body = new THREE.Group();
@@ -451,7 +451,7 @@ export function buildBus(): BusModel {
       roundRect(g, 34 + i * 108, 26, 84, 104, 10);
       g.stroke();
     }
-    g.fillStyle = "#0b6e4f";
+    g.fillStyle = primary;
     g.fillRect(0, 168, 1024, 40);
     g.fillStyle = "#f2b705";
     g.fillRect(0, 208, 1024, 10);
@@ -493,7 +493,7 @@ export function buildBus(): BusModel {
   header.position.set(0, H - 0.27, L / 2 + 0.005);
   body.add(header);
 
-  const frontLower = plane(W, 1.86, frontLowerTexture());
+  const frontLower = plane(W, 1.86, frontLowerTexture(primary));
   frontLower.position.set(0, 0.93, L / 2 + 0.005);
   body.add(frontLower);
 
@@ -571,12 +571,12 @@ export function buildBus(): BusModel {
   // --- sides ---------------------------------------------------------------
   const sideH = H - 0.42;
   const sideY = 0.42 + sideH / 2;
-  const rightSide = plane(L, sideH, sideTexture(false));
+  const rightSide = plane(L, sideH, sideTexture(false, primary));
   rightSide.rotation.y = -Math.PI / 2; // faces -X (driver side)
   rightSide.position.set(-W / 2 - 0.005, sideY, 0);
   body.add(rightSide);
 
-  const leftSide = plane(L, sideH, sideTexture(true));
+  const leftSide = plane(L, sideH, sideTexture(true, primary));
   leftSide.rotation.y = Math.PI / 2; // faces +X (door side)
   leftSide.position.set(W / 2 + 0.005, sideY, 0);
   body.add(leftSide);
@@ -584,7 +584,7 @@ export function buildBus(): BusModel {
   // door: front leaf on the +X side, hinged at its front edge
   const doorPivot = new THREE.Group();
   doorPivot.position.set(W / 2 + 0.02, 0, L / 2 - 0.55);
-  const door = plane(1.15, 2.35, doorTexture());
+  const door = plane(1.15, 2.35, doorTexture(primary));
   door.rotation.y = Math.PI / 2;
   door.position.set(0, 1.62, -0.575);
   door.castShadow = true;
@@ -603,7 +603,7 @@ export function buildBus(): BusModel {
   body.add(box(0.24, 0.09, 1.1, darkMat, W / 2 + 0.05, 0.52, L / 2 - 1.125));
 
   // --- rear ----------------------------------------------------------------
-  const rear = plane(W, H - 0.1, rearTexture());
+  const rear = plane(W, H - 0.1, rearTexture(primary));
   rear.rotation.y = Math.PI;
   rear.position.set(0, H / 2 + 0.05, -L / 2 - 0.005);
   body.add(rear);
@@ -764,7 +764,7 @@ export function buildBus(): BusModel {
   }
   const hornPad = new THREE.Mesh(
     new THREE.CylinderGeometry(0.09, 0.09, 0.05, 20),
-    new THREE.MeshStandardMaterial({ color: 0x0b6e4f, roughness: 0.6 }),
+    new THREE.MeshStandardMaterial({ color: new THREE.Color(primary), roughness: 0.6 }),
   );
   hornPad.rotation.x = Math.PI / 2;
   steeringWheel.add(hornPad);

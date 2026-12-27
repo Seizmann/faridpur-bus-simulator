@@ -102,9 +102,16 @@ One trip = drive the route from the New Bus Stand to Alipur.
   earnings, passengers carried, stops won/lost against the rival, and
   driving incidents. The card can be downloaded as an image for sharing.
 
-**Open:** fare amounts per stop pair, passenger counts per stop, schedule
-times, rival difficulty, and the exact scoring formula. These are tuned
-during Phase 2 with the creator playing.
+**Phase 2 rules approved 2026-12-27:** fare ৳10–৳30 by distance between
+stops, ৳40 for the full route (rounded to the nearest ৳5); 3–12
+passengers waiting per stop, more in the morning/afternoon peaks driven
+by the real Bangladesh clock; the rival runs near the player's pace with
+mild rubber-banding and occasional mistakes (slow dwell, brief stall),
+so the race is winnable but not easy. Schedule targets use a realistic
+city pace (~27 km/h) plus dwell allowance; arriving on time earns a ৳20
+bonus, and running very late makes some waiting passengers leave. Exact
+scoring beyond earnings/race/on-time remains tuning with the creator
+playing.
 
 ## 5. Controls
 
@@ -229,7 +236,8 @@ Bangladesh time lighting merged (PR #4). Creator feedback on 1c (graphics
 quality, buildings on the road, stop-list teleport) addressed by the
 graphics overhaul: realistic procedural environment, audited roadside
 placement against the whole route polyline, stop list is display-only —
-awaiting the creator driving the full route and approving before Phase 2.
+merged (PR #5). Phase 1 approved by the creator starting Phase 2 with the
+proposed rules on 2026-12-27.
 
 ### Phase 2 — Passengers and the race
 
@@ -238,6 +246,14 @@ awaiting the creator driving the full route and approving before Phase 2.
 - The rival bus and stop-by-stop passenger contest
 - Driving-quality effects (collisions, harsh braking, missed stops)
 - **Done when:** a full trip plays as a complete game loop, win or lose.
+
+**Progress:** implemented on branch `phase-2-passengers-race` with the
+approved rules above: start/pause/result flow, visible waiting passengers
+who walk to the door and board/alight one by one, distance fares, schedule
+with on-time bonus and late departures, a red rival bus contesting every
+stop, race HUD with both buses on the route progress bar, and helper stop
+calls as a text banner (voice still open). Awaiting creator review/merge
+and a full driven trip.
 
 ### Phase 3 — The living street
 
@@ -286,8 +302,8 @@ awaiting the creator driving the full route and approving before Phase 2.
 ## 13. Open questions
 
 1. Stop-side placement and precise start/end points (Phase 1/2 tuning; route data itself approved 2026-12-27).
-2. Fare amounts, passenger counts, schedule, rival difficulty, scoring
-   (Phase 2 tuning).
+2. Scoring beyond earnings/race/on-time, and Phase 2 tuning after the
+   creator plays (fare/passenger/rival rules approved 2026-12-27).
 3. Simulator-mode key bindings; gamepad/wheel support timing.
 4. Helper voice approach.
 5. License for the repository.

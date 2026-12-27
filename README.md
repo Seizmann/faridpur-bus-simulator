@@ -76,8 +76,8 @@ begins. Full plan in [REQUIREMENT.md](REQUIREMENT.md).
 | 1a | Real route map data (OpenStreetMap) | ✅ Done, approved 2026-12-27 |
 | 1b | Game scaffold + route in 3D | ✅ Done, merged |
 | 1c | Bus, driving, cameras, real BD time | ✅ Done, merged |
-| 1d | Realistic graphics overhaul + placement fixes | 🔄 In PR |
-| 2 | Passengers, schedule, rival race | Planned |
+| 1d | Realistic graphics overhaul + placement fixes | ✅ Done, merged |
+| 2 | Passengers, schedule, rival race | 🔄 In PR |
 | 3 | Living street + simulator controls | Planned |
 | 4 | Polish, trip card, launch | Planned |
 | Later | Windows app | Planned |
@@ -162,14 +162,33 @@ also steps pixel ratio down automatically if FPS stays low.
 | `H` | Horn |
 | `C` | Camera: chase ⇄ cockpit |
 | `M` | Whole-route overview |
-| `R` | Reset to the nearest stop |
+| `R` | Return to the target stop |
+| `P` / `Esc` | Pause / resume |
+| `Enter` | Start trip / play again |
 | `N` | Mute/unmute sound |
 
 The stop list on the left is a progress display only — you drive the
 route; there is no stop teleport in normal play.
 
+### How to play (Phase 2)
+
+Press **Enter** (or the start button) at the New Bus Stand, open the door
+with `E`, and let passengers board — each pays a distance fare (৳10–৳30,
+৳40 for the full route). Drive the route, stop in the gold zone at each
+stop, and open the door to drop off and pick up. Arriving on schedule
+earns a ৳20 bonus; running very late makes some waiting passengers leave.
+A red **rival bus** runs the same route near your pace and sometimes makes
+mistakes: reach a stop first and its passengers are yours, arrive second
+and the stop is empty. The HUD shows earnings, passengers on board, the
+next stop with its schedule status, the stop win/loss score, and both
+buses on the route progress bar. `P` pauses; at Alipur the result panel
+shows earnings, time, passengers, race score, on-time stops and
+collisions, with an **আবার খেলো** restart. Waiting passengers vary with
+the real Bangladesh clock — more in the morning and afternoon peaks.
+
 Preview/testing URL params: `?autodrive=1` lets the bus drive the route
-itself (stopping at every stop), `?time=21:30` overrides the Bangladesh
+itself (serving every stop; add `&speed=8` to fast-forward the
+simulation), `?time=21:30` overrides the Bangladesh
 clock for that load, `?camera=cockpit|front`, `?quality=medium|low` for
 weaker GPUs, and `?debug=1` re-enables the developer stop jump
 (`1`–`8` keys, `?stop=6`). Without params the game always uses real
