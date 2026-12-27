@@ -77,9 +77,12 @@ comes from real map data (for example OpenStreetMap); landmark placement is
 corrected against the creator's local knowledge and, where available,
 photos of the real places.
 
-**Open:** exact stop coordinates, which side of the road each stop is on,
-and the precise start/end points. These are confirmed during Phase 1
-against the real map with the creator.
+**Route data approved 2026-12-27:** the real route was extracted from
+OpenStreetMap (routed with OSRM), drawn over the map, and approved by the
+creator as-is. Total 13.25 km; data lives in `packages/game-data`
+(provenance and stop confidence notes in its `PROVENANCE.md`).
+**Still open:** which side of the road each stop is on, and the precise
+start/end points — tuned during Phase 1/2 with the creator.
 
 ## 4. Core gameplay
 
@@ -274,7 +277,7 @@ No phase starts on assumptions the previous phase disproved.
 
 ## 13. Open questions
 
-1. Exact stop coordinates and stop-side placement (Phase 1).
+1. Stop-side placement and precise start/end points (Phase 1/2 tuning; route data itself approved 2026-12-27).
 2. Fare amounts, passenger counts, schedule, rival difficulty, scoring
    (Phase 2 tuning).
 3. Simulator-mode key bindings; gamepad/wheel support timing.

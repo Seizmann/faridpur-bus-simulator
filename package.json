@@ -1,1 +1,20 @@
-{"engines":{"node":">=20","pnpm":">=10"},"name":"faridpur-bus-simulator","packageManager":"pnpm@10.34.10","private":true,"scripts":{"build":"pnpm --filter @fbs/landing build","dev":"pnpm --filter @fbs/landing dev","preview":"pnpm --filter @fbs/landing preview","typecheck":"pnpm --filter @fbs/landing typecheck"},"version":"0.1.0"}
+{
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=10"
+  },
+  "name": "faridpur-bus-simulator",
+  "packageManager": "pnpm@10.34.10",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter @fbs/landing dev",
+    "dev:game": "pnpm --filter @fbs/game dev",
+    "build": "pnpm --filter @fbs/landing build",
+    "build:game": "pnpm --filter @fbs/game build",
+    "build:all": "pnpm -r build",
+    "preview": "pnpm --filter @fbs/landing preview",
+    "preview:game": "pnpm --filter @fbs/game preview",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "version": "0.1.0"
+}
