@@ -73,7 +73,9 @@ begins. Full plan in [REQUIREMENT.md](REQUIREMENT.md).
 | Phase | Scope | State |
 |-------|-------|-------|
 | Branding | Domain, logo, icon, identity | ✅ Done |
-| 1 | Real map + bus driving | ⏳ Next |
+| 1a | Real route map data (OpenStreetMap) | ✅ Done, approved 2026-12-27 |
+| 1b | Game scaffold + route in 3D | 🔄 In PR |
+| 1c | Bus, driving, cameras, real BD time | Next |
 | 2 | Passengers, schedule, rival race | Planned |
 | 3 | Living street + simulator controls | Planned |
 | 4 | Polish, trip card, launch | Planned |
@@ -93,8 +95,10 @@ pnpm workspace monorepo:
 ```text
 apps/
   landing/     Coming Soon landing page (React + Vite + TypeScript)
+  game/        The game (React + Vite + TypeScript + plain Three.js)
 packages/
-  brand/       Shared brand constants and route data (@fbs/brand)
+  brand/       Shared brand constants (@fbs/brand)
+  game-data/   Approved real route data from OpenStreetMap (@fbs/game-data)
 public/        Exported branding assets (icons, favicon)
 docs/          Branding boards and design record
 assets/        README hero artwork
@@ -102,8 +106,11 @@ assets/        README hero artwork
 
 ```bash
 pnpm install
-pnpm dev       # landing page dev server
-pnpm build     # production build of the landing page
+pnpm dev          # landing page dev server
+pnpm dev:game     # game dev server
+pnpm build        # production build of the landing page
+pnpm build:game   # production build of the game
+pnpm build:all    # build everything
 ```
 
 ### Deploying the landing page on Vercel
@@ -114,6 +121,10 @@ pnpm build     # production build of the landing page
    detected automatically; pnpm is detected from the workspace).
 4. Add the domain `faridpurbussimulator.vabobd.top` and point its DNS
    record to Vercel as instructed in the dashboard.
+
+The game currently renders the approved 13.25 km real route in 3D with
+numbered Bangla stop boards (Phase 1b). Press `1`–`8` to jump to a stop,
+`M` for the whole route. Driving arrives in Phase 1c.
 
 ## Branding
 
