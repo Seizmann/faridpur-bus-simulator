@@ -86,6 +86,35 @@ begins. Full plan in [REQUIREMENT.md](REQUIREMENT.md).
 - **Vercel** — static hosting, no backend in v1
 - **Windows app** later, by wrapping the same web build
 
+## Monorepo layout
+
+pnpm workspace monorepo:
+
+```text
+apps/
+  landing/     Coming Soon landing page (React + Vite + TypeScript)
+packages/
+  brand/       Shared brand constants and route data (@fbs/brand)
+public/        Exported branding assets (icons, favicon)
+docs/          Branding boards and design record
+assets/        README hero artwork
+```
+
+```bash
+pnpm install
+pnpm dev       # landing page dev server
+pnpm build     # production build of the landing page
+```
+
+### Deploying the landing page on Vercel
+
+1. Import this repository in Vercel.
+2. Set **Root Directory** to `apps/landing`.
+3. Framework preset: **Vite** (build command and output directory are
+   detected automatically; pnpm is detected from the workspace).
+4. Add the domain `faridpurbussimulator.vabobd.top` and point its DNS
+   record to Vercel as instructed in the dashboard.
+
 ## Branding
 
 <div align="center">

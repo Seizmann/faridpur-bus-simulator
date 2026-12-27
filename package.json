@@ -1,0 +1,1 @@
+{"engines":{"node":">=20","pnpm":">=10"},"name":"faridpur-bus-simulator","packageManager":"pnpm@10.34.10","private":true,"scripts":{"build":"pnpm --filter @fbs/landing build","dev":"pnpm --filter @fbs/landing dev","preview":"pnpm --filter @fbs/landing preview","typecheck":"pnpm --filter @fbs/landing typecheck"},"version":"0.1.0"}
