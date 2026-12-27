@@ -223,6 +223,11 @@ No phase starts on assumptions the previous phase disproved.
 - **Done when:** the creator can drive the full route and recognizes the
   places and the road.
 
+**Progress:** 1a route data approved 2026-12-27; 1b scaffold + route in 3D
+merged (PR #3); 1c bus, cockpit, easy driving, `C` cameras, and real
+Bangladesh time lighting implemented — awaiting the creator driving the
+full route and approving before Phase 2.
+
 ### Phase 2 — Passengers and the race
 
 - Stops with boarding/alighting, fares, and earnings
