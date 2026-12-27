@@ -54,6 +54,8 @@ starting with the people of Faridpur who will recognize their own roads.
 | 15 | Hosting | Vercel |
 | 16 | Repository | https://github.com/Seizmann/faridpur-bus-simulator |
 | 17 | Build order | Step by step; the creator plays and approves each phase before the next begins |
+| 18 | Domain | faridpurbussimulator.vabobd.top for now; paid domain later if users grow |
+| 19 | Logo / branding | Detailed bus front with gold "ফরিদপুর" name board; green/gold/cream palette (see `BRANDING.md`) |
 
 ## 3. Route
 
@@ -182,8 +184,15 @@ for v1 unless decided otherwise.
   a problem.
 - **Windows app:** later, by wrapping the same web build (for example
   with Tauri). No separate codebase.
-- **Domain:** **Open.** A custom domain or subdomain is decided before
-  public launch.
+- **Domain:** faridpurbussimulator.vabobd.top for now (decided
+  2026-12-27); a paid domain will be bought later if the player base
+  grows.
+- **Branding:** locked 2026-12-27 before Phase 1 — see `BRANDING.md`.
+  Final logo is the detailed bus front with a gold "ফরিদপুর" name board;
+  palette green `#0B6E4F` / dark `#102A24` / gold `#F2B705` / cream
+  `#FFFBF0`; Noto Sans Bengali + Inter. Editable source is the Figma
+  file linked from `BRANDING.md`; exported icons live in
+  `public/branding/`.
 
 ### Honest limits
 
@@ -265,12 +274,11 @@ No phase starts on assumptions the previous phase disproved.
 
 ## 13. Open questions
 
-1. Domain for the public launch.
-2. Exact stop coordinates and stop-side placement (Phase 1).
-3. Fare amounts, passenger counts, schedule, rival difficulty, scoring
+1. Exact stop coordinates and stop-side placement (Phase 1).
+2. Fare amounts, passenger counts, schedule, rival difficulty, scoring
    (Phase 2 tuning).
-4. Simulator-mode key bindings; gamepad/wheel support timing.
-5. Helper voice approach.
-6. Bus livery and any in-game branding on the bus.
-7. License for the repository.
-8. Launch plan: where and how Faridpur players first hear about it.
+3. Simulator-mode key bindings; gamepad/wheel support timing.
+4. Helper voice approach.
+5. License for the repository.
+6. Launch plan: where and how Faridpur players first hear about it.
+7. Paid domain, if and when the player base grows.
