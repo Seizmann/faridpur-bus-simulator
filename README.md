@@ -75,7 +75,8 @@ begins. Full plan in [REQUIREMENT.md](REQUIREMENT.md).
 | Branding | Domain, logo, icon, identity | ✅ Done |
 | 1a | Real route map data (OpenStreetMap) | ✅ Done, approved 2026-12-27 |
 | 1b | Game scaffold + route in 3D | ✅ Done, merged |
-| 1c | Bus, driving, cameras, real BD time | 🔄 In PR |
+| 1c | Bus, driving, cameras, real BD time | ✅ Done, merged |
+| 1d | Realistic graphics overhaul + placement fixes | 🔄 In PR |
 | 2 | Passengers, schedule, rival race | Planned |
 | 3 | Living street + simulator controls | Planned |
 | 4 | Polish, trip card, launch | Planned |
@@ -129,6 +130,26 @@ board), a cockpit with a working steering wheel and speedometer, and
 lighting that follows the real Bangladesh clock — headlights, lit windows
 and stars at night.
 
+### Graphics
+
+Everything is procedural (no downloaded assets): canvas-generated asphalt
+with wheel tracks, patches and worn markings; buildings with shopfronts,
+Bangla signboards, AC units and roof water tanks; broadleaf, rain-tree,
+palm and banana trees; streetlights, electric poles with sagging wires,
+direction signs, billboards, tea stalls and rickshaws at stops; fields,
+ponds, clouds and sun glare in the sky shader. ACES tone mapping, soft
+shadows that follow the bus, and an environment map regenerated from the
+Bangladesh-time sky give paint, glass and chrome real reflections.
+
+Every building, tree and prop is audited against the **entire** route
+polyline (exact footprint distance for buildings) so nothing can spawn on
+the road where the route loops near itself; the audit result is logged to
+the browser console on load.
+
+Quality tiers: `?quality=high|medium|low` (default high) change pixel
+ratio, shadow resolution and prop density; without the param the game
+also steps pixel ratio down automatically if FPS stays low.
+
 ### Controls (easy mode)
 
 | Key | Action |
@@ -141,14 +162,18 @@ and stars at night.
 | `H` | Horn |
 | `C` | Camera: chase ⇄ cockpit |
 | `M` | Whole-route overview |
-| `1`–`8` | Jump the bus to a stop |
 | `R` | Reset to the nearest stop |
 | `N` | Mute/unmute sound |
 
+The stop list on the left is a progress display only — you drive the
+route; there is no stop teleport in normal play.
+
 Preview/testing URL params: `?autodrive=1` lets the bus drive the route
 itself (stopping at every stop), `?time=21:30` overrides the Bangladesh
-clock for that load, `?camera=cockpit|front`, `?stop=6`, `?lowfx=1` for
-weak GPUs. Without params the game always uses real Asia/Dhaka time.
+clock for that load, `?camera=cockpit|front`, `?quality=medium|low` for
+weaker GPUs, and `?debug=1` re-enables the developer stop jump
+(`1`–`8` keys, `?stop=6`). Without params the game always uses real
+Asia/Dhaka time.
 
 ## Branding
 

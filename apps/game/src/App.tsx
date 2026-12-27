@@ -10,6 +10,8 @@ const initialHud: HudState = {
   doorOpen: false,
   cameraMode: "chase",
   nextStopName: "ভাঙ্গা রাস্তার মোড়",
+  nextStopIndex: 2,
+  quality: "high",
   nextStopDistanceM: 0,
   progress01: 0,
   clockLabel: "",
@@ -68,7 +70,7 @@ export default function App() {
           <div>
             <h1>{brand.nameBn}</h1>
             <p>
-              {brand.nameEn} · Phase 1c — বাস চালাও
+              {brand.nameEn} · বাস চালাও
             </p>
           </div>
         </div>
@@ -98,19 +100,27 @@ export default function App() {
           </span>
           <strong>{cameraLabel}</strong>
           <span className="fps">
-            {fps} FPS{hud.autodrive ? " · অটোড্রাইভ" : ""}
+            {fps} FPS · {hud.quality}
+            {hud.autodrive ? " · অটোড্রাইভ" : ""}
             {hud.offroad ? " · রাস্তার বাইরে!" : ""}
           </span>
         </div>
       </header>
 
-      <nav className="hud hud-stops" aria-label="স্টপে যাও">
-        {stops.map((stop, i) => (
-          <button key={stop.order} onClick={() => sceneRef.current?.goToStop(i)}>
-            <span className="num">{stop.order}</span>
-            {stop.nameBn}
-          </button>
-        ))}
+      <nav className="hud hud-stops" aria-label="রুটের স্টপ">
+        <ol className="stop-list">
+          {stops.map((stop, i) => (
+            <li
+              key={stop.order}
+              className={
+                i < hud.nextStopIndex ? "passed" : i === hud.nextStopIndex ? "next" : ""
+              }
+            >
+              <span className="num">{stop.order}</span>
+              {stop.nameBn}
+            </li>
+          ))}
+        </ol>
         <button className="overview" onClick={() => sceneRef.current?.goOverview()}>
           পুরো রুট (M)
         </button>
@@ -137,8 +147,8 @@ export default function App() {
         <span>
           <kbd>W</kbd>/<kbd>S</kbd> চালাও/ব্রেক · <kbd>A</kbd>/<kbd>D</kbd> স্টিয়ারিং ·{" "}
           <kbd>Space</kbd> হ্যান্ডব্রেক · <kbd>E</kbd> দরজা · <kbd>H</kbd> হর্ন · <kbd>C</kbd>{" "}
-          ক্যামেরা · <kbd>R</kbd> কাছের স্টপে ফেরো · <kbd>1</kbd>–<kbd>8</kbd> স্টপে যাও · মোট
-          রুট {totalDistanceKm.toFixed(2)} km
+          ক্যামেরা · <kbd>M</kbd> পুরো রুট · <kbd>R</kbd> কাছের স্টপে ফেরো · মোট রুট{" "}
+          {totalDistanceKm.toFixed(2)} km
         </span>
         <span className="attribution">{osmAttribution}</span>
       </footer>
