@@ -4,6 +4,13 @@ import { route, stops, startStopIndex, endStopIndex } from "@fbs/game-data";
 import { buildBus, BUS } from "./bus";
 import { BusAudio } from "./audio";
 import { daylightAt, dhakaClock, toBnDigits } from "./daylight";
+import {
+  buildEnvironment,
+  roadTextures,
+  vergeTexture,
+  groundTexture,
+  type Quality,
+} from "./environment";
 
 /**
  * Phase 1c scene: the real Faridpur route (Phase 1b) plus a drivable bus.
@@ -12,7 +19,8 @@ import { daylightAt, dhakaClock, toBnDigits } from "./daylight";
  *
  * URL params (testing/preview): ?time=HH:MM overrides the clock,
  * ?autodrive=1 lets the bus drive the route itself, ?camera=cockpit,
- * ?stop=1..8 spawns at a stop, ?view=overview.
+ * ?view=overview, ?quality=high|medium|low. Stop teleport (1-8 keys,
+ * ?stop=1..8) only works with ?debug=1 — normal play drives the route.
  */
 
 const ROAD_WIDTH = 10;
@@ -28,6 +36,8 @@ export interface HudState {
   doorOpen: boolean;
   cameraMode: CameraMode;
   nextStopName: string;
+  nextStopIndex: number;
+  quality: Quality;
   nextStopDistanceM: number;
   progress01: number;
   clockLabel: string;
@@ -45,7 +55,6 @@ export interface SceneCallbacks {
 
 export interface GameScene {
   dispose: () => void;
-  goToStop: (index: number) => void;
   goOverview: () => void;
   toggleCamera: () => void;
   toggleMute: () => void;
@@ -78,31 +87,6 @@ function mulberry32(seed: number) {
 }
 
 // --- textures -------------------------------------------------------------
-function roadTexture(): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#33373b";
-  g.fillRect(0, 0, 256, 256);
-  const rnd = mulberry32(7);
-  for (let i = 0; i < 2600; i++) {
-    const v = 42 + Math.floor(rnd() * 26);
-    g.fillStyle = `rgb(${v},${v + 3},${v + 6})`;
-    g.fillRect(rnd() * 256, rnd() * 256, 2, 2);
-  }
-  g.fillStyle = "#e8e6da";
-  g.fillRect(10, 0, 6, 256);
-  g.fillRect(240, 0, 6, 256);
-  g.fillStyle = "#f2b705";
-  g.fillRect(124, 18, 8, 110);
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 8;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
 function signTexture(order: number, nameBn: string, tag: string | null): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = 1024;
@@ -140,44 +124,6 @@ function signTexture(order: number, nameBn: string, tag: string | null): THREE.C
   tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
-}
-
-/** Building facade: pale walls, window grid. Reused as emissiveMap so the
- * windows glow warm at night. */
-function buildingTextures(): { map: THREE.CanvasTexture; emissiveMap: THREE.CanvasTexture } {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#f4efe2";
-  g.fillRect(0, 0, 256, 256);
-  const ec = document.createElement("canvas");
-  ec.width = 256;
-  ec.height = 256;
-  const eg = ec.getContext("2d")!;
-  eg.fillStyle = "#000000";
-  eg.fillRect(0, 0, 256, 256);
-  const rnd = mulberry32(99);
-  for (let row = 0; row < 6; row++) {
-    for (let col = 0; col < 5; col++) {
-      const lit = rnd() < 0.45;
-      g.fillStyle = lit ? "#ffd98a" : "#5d6d72";
-      g.fillRect(22 + col * 46, 20 + row * 40, 28, 24);
-      g.strokeStyle = "rgba(16,42,36,0.35)";
-      g.strokeRect(22 + col * 46, 20 + row * 40, 28, 24);
-      if (lit) {
-        eg.fillStyle = "#ffca7a";
-        eg.fillRect(22 + col * 46, 20 + row * 40, 28, 24);
-      }
-    }
-  }
-  const map = new THREE.CanvasTexture(c);
-  map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.colorSpace = THREE.SRGBColorSpace;
-  const emissiveMap = new THREE.CanvasTexture(ec);
-  emissiveMap.wrapS = emissiveMap.wrapT = THREE.RepeatWrapping;
-  emissiveMap.colorSpace = THREE.SRGBColorSpace;
-  return { map, emissiveMap };
 }
 
 function ribbon(curve: THREE.CatmullRomCurve3, width: number, y: number, uvScale: number) {
@@ -225,14 +171,25 @@ export async function createScene(
   const timeOverride = params.get("time");
   const autodrive = params.get("autodrive") === "1";
 
-  const lowFx = params.get("lowfx") === "1";
-  const renderer = new THREE.WebGLRenderer({ antialias: !lowFx });
-  renderer.setPixelRatio(lowFx ? 1 : Math.min(window.devicePixelRatio, 1.75));
+  const qualityParam = params.get("quality");
+  const quality: Quality =
+    qualityParam === "low" || params.get("lowfx") === "1"
+      ? "low"
+      : qualityParam === "medium"
+        ? "medium"
+        : "high";
+  const debug = params.get("debug") === "1";
+  const renderer = new THREE.WebGLRenderer({ antialias: quality !== "low", powerPreference: "high-performance" });
+  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+  let pixelRatioCap = quality === "high" ? 2 : quality === "medium" ? 1.5 : 1;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatioCap));
   renderer.setSize(container.clientWidth, container.clientHeight);
-  renderer.shadowMap.enabled = !lowFx;
+  renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.12;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.info.autoReset = false;
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -256,6 +213,9 @@ export async function createScene(
   const skyUniforms = {
     topColor: { value: new THREE.Color(0x6fb3dd) },
     bottomColor: { value: new THREE.Color(0xdceef5) },
+    sunDirection: { value: new THREE.Vector3(0.4, 0.7, 0.3) },
+    sunColor: { value: new THREE.Color(0xfff2d8) },
+    sunGlow: { value: 1 },
   };
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(12500, 28, 14),
@@ -265,9 +225,21 @@ export async function createScene(
       depthWrite: false,
       fog: false,
       vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-      fragmentShader: `uniform vec3 topColor; uniform vec3 bottomColor; varying vec3 vPos;
-        void main(){ float h = clamp(normalize(vPos).y * 1.6 + 0.12, 0.0, 1.0);
-        gl_FragColor = vec4(mix(bottomColor, topColor, pow(h, 0.75)), 1.0); }`,
+      fragmentShader: `uniform vec3 topColor; uniform vec3 bottomColor;
+        uniform vec3 sunDirection; uniform vec3 sunColor; uniform float sunGlow;
+        varying vec3 vPos;
+        void main(){
+          vec3 dir = normalize(vPos);
+          float h = clamp(dir.y * 1.55 + 0.10, 0.0, 1.0);
+          vec3 col = mix(bottomColor, topColor, pow(h, 0.72));
+          float sunAmount = max(dot(dir, normalize(sunDirection)), 0.0);
+          col += sunColor * pow(sunAmount, 18.0) * 0.28 * sunGlow;
+          col += sunColor * pow(sunAmount, 180.0) * 0.85 * sunGlow;
+          col += sunColor * smoothstep(0.9993, 0.9997, sunAmount) * 2.4 * sunGlow;
+          float haze = pow(1.0 - clamp(dir.y, 0.0, 1.0), 5.0);
+          col = mix(col, bottomColor, haze * 0.55);
+          gl_FragColor = vec4(col, 1.0);
+        }`,
     }),
   );
   scene.add(sky);
@@ -301,19 +273,25 @@ export async function createScene(
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff2d8, 2.4);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -190;
-  sun.shadow.camera.right = 190;
-  sun.shadow.camera.top = 190;
-  sun.shadow.camera.bottom = -190;
-  sun.shadow.camera.far = 2600;
-  sun.shadow.bias = -0.0006;
+  const shadowSize = quality === "high" ? 4096 : quality === "medium" ? 2048 : 1024;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
+  sun.shadow.camera.left = -165;
+  sun.shadow.camera.right = 165;
+  sun.shadow.camera.top = 165;
+  sun.shadow.camera.bottom = -165;
+  sun.shadow.camera.near = 80;
+  sun.shadow.camera.far = 2400;
+  sun.shadow.bias = -0.00035;
+  sun.shadow.normalBias = 0.6;
   scene.add(sun);
   scene.add(sun.target);
 
+  const groundTex = groundTexture();
+  groundTex.repeat.set(190, 190);
+  groundTex.anisotropy = maxAnisotropy;
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(16000, 16000),
-    new THREE.MeshStandardMaterial({ color: 0x7d8f6a, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ map: groundTex, color: 0xa7b198, roughness: 1, envMapIntensity: 0.22 }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.25;
@@ -366,15 +344,27 @@ export async function createScene(
     return { point: samplePoints[lo], index: lo, tangent: sampleTangent(lo) };
   }
 
+  const vergeTex = vergeTexture();
+  vergeTex.anisotropy = maxAnisotropy;
   const shoulder = new THREE.Mesh(
-    ribbon(curve, SHOULDER_WIDTH, 0.0, 1 / 12),
-    new THREE.MeshStandardMaterial({ color: 0x8a7f68, roughness: 1, side: THREE.DoubleSide }),
+    ribbon(curve, SHOULDER_WIDTH + 4.6, 0.0, 1 / 12),
+    new THREE.MeshStandardMaterial({ map: vergeTex, roughness: 1, side: THREE.DoubleSide }),
   );
   shoulder.receiveShadow = true;
   scene.add(shoulder);
+  const roadTex = roadTextures();
+  roadTex.map.anisotropy = maxAnisotropy;
+  roadTex.bump.anisotropy = maxAnisotropy;
   const road = new THREE.Mesh(
     ribbon(curve, ROAD_WIDTH, 0.06, 1 / 12),
-    new THREE.MeshStandardMaterial({ map: roadTexture(), roughness: 0.94, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({
+      map: roadTex.map,
+      bumpMap: roadTex.bump,
+      bumpScale: 0.6,
+      roughness: 0.93,
+      envMapIntensity: 0.35,
+      side: THREE.DoubleSide,
+    }),
   );
   road.receiveShadow = true;
   scene.add(road);
@@ -472,7 +462,7 @@ export async function createScene(
     const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 5.2, 8), poleMat);
     lampPole.position.set(boardW / 2 + 1.6, 2.6, 1.4);
     group.add(lampPole);
-    const lampBall = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), stopLampMat);
+    const lampBall = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), stopLampMat);
     lampBall.position.set(boardW / 2 + 1.6, 5.3, 1.4);
     group.add(lampBall);
     if (isStart || isEnd) {
@@ -488,87 +478,20 @@ export async function createScene(
     addCollider(base.x, base.z, 2.4);
   });
 
-  // --- context: instanced buildings + trees --------------------------------
-  const rnd = mulberry32(20261227);
-  const scatterPoint = (minOff: number, maxOff: number) => {
-    const t = rnd();
-    const p = curve.getPointAt(t);
-    const tan = curve.getTangentAt(t);
-    const side = new THREE.Vector3(-tan.z, 0, tan.x);
-    const off = (minOff + rnd() * (maxOff - minOff)) * (rnd() < 0.5 ? -1 : 1);
-    return p.addScaledVector(side, off);
-  };
-
-  const buildingCount = 650;
-  const buildingTex = buildingTextures();
-  const buildingMat = new THREE.MeshStandardMaterial({
-    map: buildingTex.map,
-    emissiveMap: buildingTex.emissiveMap,
-    emissive: new THREE.Color(0xffc978),
-    emissiveIntensity: 0,
-    roughness: 0.95,
+  // --- roadside environment (buildings, trees, props; audited placement) ---
+  const env = buildEnvironment({
+    curve,
+    samplePoints,
+    sampleArc,
+    routeLength,
+    stopAnchors,
+    sampleAtArc,
+    quality,
+    roadWidth: ROAD_WIDTH,
+    shoulderWidth: SHOULDER_WIDTH,
   });
-  const buildings = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(1, 1, 1),
-    buildingMat,
-    buildingCount,
-  );
-  const palette = [0xd8cfc0, 0xc9b8a3, 0xb7c0b4, 0xe3dccb, 0xaebfae, 0xcbb59a, 0x9fb4a8].map(
-    (c) => new THREE.Color(c),
-  );
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const e = new THREE.Euler();
-  for (let i = 0; i < buildingCount; i++) {
-    let p = scatterPoint(48, 300);
-    for (let tries = 0; tries < 8 && stopAnchors.some((a) => a.point.distanceTo(p) < 70); tries++) {
-      p = scatterPoint(48, 300);
-    }
-    const w = 8 + rnd() * 16;
-    const d = 8 + rnd() * 16;
-    const h = 5 + Math.pow(rnd(), 1.6) * 26;
-    e.set(0, rnd() * Math.PI, 0);
-    q.setFromEuler(e);
-    m.compose(new THREE.Vector3(p.x, h / 2, p.z), q, new THREE.Vector3(w, h, d));
-    buildings.setMatrixAt(i, m);
-    buildings.setColorAt(i, palette[Math.floor(rnd() * palette.length)]);
-    addCollider(p.x, p.z, Math.max(w, d) * 0.44);
-  }
-  buildings.castShadow = true;
-  buildings.receiveShadow = true;
-  scene.add(buildings);
-
-  const treeCount = 1400;
-  const trunks = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.16, 0.24, 2.4, 6),
-    new THREE.MeshStandardMaterial({ color: 0x5d4630, roughness: 1 }),
-    treeCount,
-  );
-  const crowns = new THREE.InstancedMesh(
-    new THREE.IcosahedronGeometry(1, 1),
-    new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }),
-    treeCount,
-  );
-  const greens = [0x3f6b35, 0x4d7a3a, 0x35602f, 0x5b8a42].map((c) => new THREE.Color(c));
-  for (let i = 0; i < treeCount; i++) {
-    let p = scatterPoint(15, 200);
-    for (let tries = 0; tries < 8 && stopAnchors.some((a) => a.point.distanceTo(p) < 30); tries++) {
-      p = scatterPoint(15, 200);
-    }
-    const s = 1.3 + rnd() * 1.7;
-    m.compose(new THREE.Vector3(p.x, 1.2, p.z), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1));
-    trunks.setMatrixAt(i, m);
-    m.compose(
-      new THREE.Vector3(p.x, 2.4 + s * 0.8, p.z),
-      new THREE.Quaternion(),
-      new THREE.Vector3(s, s * 1.15, s),
-    );
-    crowns.setMatrixAt(i, m);
-    crowns.setColorAt(i, greens[Math.floor(rnd() * greens.length)]);
-    addCollider(p.x, p.z, 0.55);
-  }
-  crowns.castShadow = true;
-  scene.add(trunks, crowns);
+  scene.add(env.group);
+  for (const c of env.colliders) addCollider(c.x, c.z, c.r);
 
   // --- bus + driving state --------------------------------------------------
   const bus = buildBus();
@@ -635,7 +558,7 @@ export async function createScene(
     else if (ev.code === "KeyH") audio.horn();
     else if (ev.code === "KeyN") toggleMute();
     else if (ev.code === "KeyR") resetToNearestStop();
-    else if (/^Digit[1-8]$/.test(ev.code)) placeAtStop(Number(ev.code.slice(5)) - 1);
+    else if (debug && /^Digit[1-8]$/.test(ev.code)) placeAtStop(Number(ev.code.slice(5)) - 1);
   };
   const onKeyUp = (ev: KeyboardEvent) => keys.delete(ev.code);
   const onPointerDown = () => audio.unlock();
@@ -874,21 +797,69 @@ export async function createScene(
     bus.headlightR.intensity = headlightsOn ? 900 : 0;
     bus.lampMat.emissiveIntensity = headlightsOn ? 2.6 : 0.08;
     bus.tailMat.emissiveIntensity = headlightsOn ? 1.9 : 0.25;
-    buildingMat.emissiveIntensity = night * 1.15;
+    for (const mat of env.buildingMats) mat.emissiveIntensity = night * 1.25;
     stopLampMat.emissiveIntensity = 0.05 + night * 2.4;
+    env.lampHeadMat.emissiveIntensity = 0.06 + night * 3.2;
+    env.lightPoolMat.opacity = night * 0.16;
+    env.cloudMat.uniforms.uOpacity.value = 0.1 + daylight.ambient * 0.5;
+    env.cloudMat.uniforms.uTint.value
+      .copy(daylight.skyBottom)
+      .lerp(new THREE.Color(0xffffff), 0.78 + daylight.ambient * 0.18);
+    skyUniforms.sunDirection.value.copy(daylight.sunDirection);
+    skyUniforms.sunColor.value.copy(daylight.sunColor);
+    skyUniforms.sunGlow.value = 0.15 + daylight.ambient * 0.95;
+    scene.environmentIntensity = 0.18 + daylight.ambient * 0.62;
+    renderer.toneMappingExposure = 0.94 + daylight.ambient * 0.22;
     starMat.opacity = Math.max(0, night - 0.55) * 1.8;
   }
-  applyDaylight();
-  const clockTimer = window.setInterval(applyDaylight, 10000);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  let envTarget: THREE.WebGLRenderTarget | null = null;
+  let lastEnvAmbient = -1;
+  function refreshEnvironment() {
+    if (Math.abs(daylight.ambient - lastEnvAmbient) < 0.06 && envTarget) return;
+    lastEnvAmbient = daylight.ambient;
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 256;
+    const g = c.getContext("2d")!;
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, `#${daylight.skyTop.getHexString()}`);
+    grad.addColorStop(0.52, `#${daylight.skyBottom.getHexString()}`);
+    grad.addColorStop(0.56, "#6d7a52");
+    grad.addColorStop(1, "#46523a");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 512, 256);
+    const sunX = 256 + daylight.sunDirection.x * 190;
+    const sunY = 128 - daylight.sunDirection.y * 105;
+    const glow = g.createRadialGradient(sunX, sunY, 0, sunX, sunY, 90);
+    glow.addColorStop(0, `rgba(255,244,214,${0.25 + daylight.ambient * 0.7})`);
+    glow.addColorStop(1, "rgba(255,244,214,0)");
+    g.fillStyle = glow;
+    g.fillRect(0, 0, 512, 256);
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const next = pmrem.fromEquirectangular(tex);
+    scene.environment = next.texture;
+    envTarget?.dispose();
+    envTarget = next;
+    tex.dispose();
+  }
+  const applyAll = () => {
+    applyDaylight();
+    refreshEnvironment();
+  };
+  applyAll();
+  const clockTimer = window.setInterval(applyAll, 10000);
 
   // --- HUD ------------------------------------------------------------------
   function nextStop() {
     for (let i = 0; i < stops.length; i++) {
       if (stopAnchors[i].arc > state.arc + 6) {
-        return { name: stops[i].nameBn, distance: stopAnchors[i].arc - state.arc };
+        return { name: stops[i].nameBn, index: i, distance: stopAnchors[i].arc - state.arc };
       }
     }
-    return { name: stops[endStopIndex].nameBn, distance: 0 };
+    return { name: stops[endStopIndex].nameBn, index: endStopIndex, distance: 0 };
   }
   let lastHudAt = 0;
   function pushHud(force = false) {
@@ -902,6 +873,8 @@ export async function createScene(
       doorOpen: state.doorTarget > 0.5,
       cameraMode: state.cameraMode,
       nextStopName: next.name,
+      nextStopIndex: next.index,
+      quality,
       nextStopDistanceM: Math.max(0, next.distance),
       progress01: THREE.MathUtils.clamp(
         (state.arc - stopAnchors[startStopIndex].arc) /
@@ -920,7 +893,9 @@ export async function createScene(
 
   // --- initial placement ------------------------------------------------------
   const stopParam = Number(params.get("stop"));
-  placeAtStop(stopParam >= 1 && stopParam <= stops.length ? stopParam - 1 : startStopIndex);
+  placeAtStop(
+    debug && stopParam >= 1 && stopParam <= stops.length ? stopParam - 1 : startStopIndex,
+  );
   if (params.get("camera") === "cockpit") state.cameraMode = "cockpit";
   if (params.get("camera") === "front") state.cameraMode = "front";
   if (params.get("view") === "overview") goOverview();
@@ -940,10 +915,15 @@ export async function createScene(
       pos: { x: state.pos.x, z: state.pos.z },
       clock: `${clock.label} ${clock.daypart}`,
       nextStop: nextStop(),
+      audit: env.audit,
+      quality,
+      drawCalls: lastRender.calls,
+      triangles: lastRender.triangles,
     }),
   };
   (window as unknown as { __FBS__: typeof testHook }).__FBS__ = testHook;
 
+  const lastRender = { calls: 0, triangles: 0 };
   const onResize = () => {
     camera.aspect = container.clientWidth / container.clientHeight;
     camera.updateProjectionMatrix();
@@ -1014,8 +994,8 @@ export async function createScene(
       fog.near = 6000;
       fog.far = 26000;
     } else {
-      fog.near = THREE.MathUtils.lerp(140, 550, daylight.ambient);
-      fog.far = THREE.MathUtils.lerp(2800, 7500, daylight.ambient);
+      fog.near = THREE.MathUtils.lerp(160, 620, daylight.ambient);
+      fog.far = THREE.MathUtils.lerp(3200, 8200, daylight.ambient);
     }
 
     // cameras
@@ -1041,11 +1021,11 @@ export async function createScene(
       camera.updateProjectionMatrix();
     } else if (state.cameraMode === "cockpit") {
       bus.group.updateMatrixWorld();
-      const eye = new THREE.Vector3(-0.72, 2.1, BUS.length / 2 - 2.45).applyMatrix4(
+      const eye = new THREE.Vector3(-0.7, 2.22, BUS.length / 2 - 2.85).applyMatrix4(
         bus.group.matrixWorld,
       );
       camera.position.copy(eye);
-      const lookLocal = new THREE.Vector3(-0.72 + state.steer * 2.2, 1.95, BUS.length / 2 + 30);
+      const lookLocal = new THREE.Vector3(-0.7 + state.steer * 2.2, 1.72, BUS.length / 2 + 30);
       camera.lookAt(lookLocal.applyMatrix4(bus.group.matrixWorld));
       camera.fov = 62;
       camera.updateProjectionMatrix();
@@ -1053,28 +1033,29 @@ export async function createScene(
       controls.update();
     }
 
+    env.update(frameDt, state.pos);
+    renderer.info.reset();
     renderer.render(scene, camera);
+    lastRender.calls = renderer.info.render.calls;
+    lastRender.triangles = renderer.info.render.triangles;
     pushHud();
 
     frames++;
     if (now - lastFpsAt >= 500) {
-      callbacks.onFps(Math.round((frames * 1000) / (now - lastFpsAt)));
+      const fps = Math.round((frames * 1000) / (now - lastFpsAt));
+      callbacks.onFps(fps);
       frames = 0;
       lastFpsAt = now;
+      // auto quality: if a real GPU still struggles, step pixel ratio down
+      if (!qualityParam && fps > 0 && fps < 28 && pixelRatioCap > 1 && now > 9000) {
+        pixelRatioCap = Math.max(1, pixelRatioCap - 0.5);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatioCap));
+      }
     }
   };
   loop();
 
   return {
-    goToStop: (index: number) => {
-      if (state.cameraMode === "overview") {
-        state.cameraMode = "chase";
-        routeHighlight.visible = false;
-        controls.enabled = false;
-      }
-      placeAtStop(index);
-      pushHud(true);
-    },
     goOverview,
     toggleCamera,
     toggleMute,
@@ -1086,6 +1067,8 @@ export async function createScene(
       window.removeEventListener("resize", onResize);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       controls.dispose();
+      envTarget?.dispose();
+      pmrem.dispose();
       renderer.dispose();
       container.removeChild(renderer.domElement);
       delete (window as unknown as { __FBS__?: unknown }).__FBS__;

@@ -347,9 +347,53 @@ function box(
 function plane(w: number, h: number, tex: THREE.Texture): THREE.Mesh {
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(w, h),
-    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }),
+    new THREE.MeshPhysicalMaterial({
+      map: tex,
+      roughness: 0.34,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.28,
+      envMapIntensity: 0.9,
+    }),
   );
   return mesh;
+}
+
+function treadTexture(): THREE.CanvasTexture {
+  return canvasTex(256, 256, (g) => {
+    g.fillStyle = "#191d1b";
+    g.fillRect(0, 0, 256, 256);
+    g.fillStyle = "#262b28";
+    for (let y = 0; y < 256; y += 22) {
+      for (const x of [18, 74, 130, 186]) {
+        g.save();
+        g.translate(x + 22, y + 11);
+        g.rotate(0.5);
+        g.fillRect(-24, -6, 48, 12);
+        g.restore();
+      }
+    }
+    g.fillStyle = "rgba(0,0,0,0.55)";
+    for (let y = 10; y < 256; y += 22) g.fillRect(0, y, 256, 4);
+  });
+}
+
+function fabricTexture(): THREE.CanvasTexture {
+  return canvasTex(256, 256, (g) => {
+    g.fillStyle = "#14532d";
+    g.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 32) {
+      for (let x = 0; x < 256; x += 32) {
+        g.fillStyle = (x + y) % 64 ? "rgba(242,183,5,0.16)" : "rgba(255,251,240,0.10)";
+        g.beginPath();
+        g.arc(x + 16, y + 16, 7, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    for (let i = 0; i < 2600; i++) {
+      g.fillStyle = `rgba(0,0,0,${0.05 + Math.random() * 0.1})`;
+      g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+    }
+  });
 }
 
 export function buildBus(): BusModel {
@@ -358,15 +402,30 @@ export function buildBus(): BusModel {
   const body = new THREE.Group();
   group.add(body);
 
-  const creamMat = new THREE.MeshStandardMaterial({ color: 0xfffbf0, roughness: 0.5 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x22302a, roughness: 0.8 });
+  const creamMat = new THREE.MeshPhysicalMaterial({
+    color: 0xfffbf0,
+    roughness: 0.34,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.3,
+    envMapIntensity: 0.9,
+  });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x22302a, roughness: 0.72, envMapIntensity: 0.5 });
+  const chromeMat = new THREE.MeshStandardMaterial({
+    color: 0xd9dee2,
+    metalness: 0.95,
+    roughness: 0.22,
+    envMapIntensity: 1.4,
+  });
   const interiorMat = new THREE.MeshStandardMaterial({ color: 0x2a332e, roughness: 0.95 });
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x9fc6d2,
-    roughness: 0.12,
-    metalness: 0.25,
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xa9cdd8,
+    roughness: 0.06,
+    metalness: 0,
     transparent: true,
-    opacity: 0.14,
+    opacity: 0.2,
+    clearcoat: 1,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 1.6,
     side: THREE.DoubleSide,
   });
 
@@ -418,7 +477,9 @@ export function buildBus(): BusModel {
   ceiling.castShadow = false;
   body.add(ceiling);
   // passenger seats hint (rows behind the driver)
-  const seatMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.9 });
+  const seatTex = fabricTexture();
+  seatTex.wrapS = seatTex.wrapT = THREE.RepeatWrapping;
+  const seatMat = new THREE.MeshStandardMaterial({ map: seatTex, roughness: 0.94 });
   for (let row = 0; row < 7; row++) {
     for (const x of [-0.72, 0.72]) {
       const seat = box(0.95, 0.95, 0.55, seatMat, x, floorY + 0.55, 2.6 - row * 1.15);
@@ -478,7 +539,7 @@ export function buildBus(): BusModel {
     body.add(lamp);
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(0.22, 0.03, 8, 24),
-      new THREE.MeshStandardMaterial({ color: 0x9aa5a0, metalness: 0.7, roughness: 0.35 }),
+      chromeMat,
     );
     ring.position.set(s * 0.86, 1.02, L / 2 + 0.05);
     body.add(ring);
@@ -488,11 +549,12 @@ export function buildBus(): BusModel {
 
   // mirrors on arms
   const mirrorMat = new THREE.MeshStandardMaterial({
-    color: 0xd7e6ec,
-    metalness: 0.15,
-    roughness: 0.25,
-    emissive: 0x33454d,
-    emissiveIntensity: 0.55,
+    color: 0xe8f2f6,
+    metalness: 0.92,
+    roughness: 0.08,
+    envMapIntensity: 1.7,
+    emissive: 0x22333c,
+    emissiveIntensity: 0.35,
   });
   for (const s of [-1, 1]) {
     const arm = box(0.05, 0.05, 0.55, darkMat, s * (W / 2 + 0.18), 2.62, L / 2 - 0.1);
@@ -563,8 +625,21 @@ export function buildBus(): BusModel {
   }
 
   // --- wheels --------------------------------------------------------------
-  const tyreMat = new THREE.MeshStandardMaterial({ color: 0x181c1a, roughness: 0.95 });
-  const hubMat = new THREE.MeshStandardMaterial({ color: 0xc8c2ae, metalness: 0.5, roughness: 0.4 });
+  const treadTex = treadTexture();
+  treadTex.wrapS = treadTex.wrapT = THREE.RepeatWrapping;
+  treadTex.repeat.set(6, 1);
+  const tyreMat = new THREE.MeshStandardMaterial({
+    map: treadTex,
+    bumpMap: treadTex,
+    bumpScale: 0.8,
+    roughness: 0.96,
+  });
+  const hubMat = new THREE.MeshStandardMaterial({
+    color: 0xd6d0ba,
+    metalness: 0.85,
+    roughness: 0.3,
+    envMapIntensity: 1.2,
+  });
   const wheelSpinners: THREE.Object3D[] = [];
   function wheel(width: number): THREE.Group {
     const spinner = new THREE.Group();
@@ -611,13 +686,58 @@ export function buildBus(): BusModel {
     body.add(box(0.24, 0.5, 1.3, darkMat, x, 0.72, z));
   }
 
+  // 3D bumpers + wheel-arch trims + exhaust + mudflaps
+  body.add(box(W - 0.1, 0.34, 0.22, darkMat, 0, 0.42, L / 2 + 0.1));
+  body.add(box(W - 0.1, 0.34, 0.22, darkMat, 0, 0.42, -L / 2 - 0.1));
+  body.add(box(W - 0.3, 0.07, 0.05, chromeMat, 0, 0.6, L / 2 + 0.2));
+  for (const [x, z] of [
+    [-W / 2 - 0.02, frontZ],
+    [W / 2 + 0.02, frontZ],
+    [-W / 2 - 0.02, rearZ],
+    [W / 2 + 0.02, rearZ],
+  ] as const) {
+    const arch = new THREE.Mesh(
+      new THREE.TorusGeometry(0.62, 0.055, 8, 22, Math.PI),
+      darkMat,
+    );
+    arch.position.set(x, 0.5, z);
+    arch.rotation.y = Math.PI / 2;
+    arch.castShadow = true;
+    body.add(arch);
+    body.add(box(0.05, 0.5, 0.55, darkMat, x, 0.28, z - 0.72));
+  }
+  const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.7, 12), chromeMat);
+  exhaust.rotation.x = Math.PI / 2;
+  exhaust.position.set(-0.85, 0.32, -L / 2 - 0.3);
+  body.add(exhaust);
+
   // --- cockpit -------------------------------------------------------------
-  const dash = box(W - 0.24, 0.5, 0.62, interiorMat, 0, 1.62, L / 2 - 0.62);
+  const dashTopTex = canvasTex(512, 128, (g) => {
+    g.fillStyle = "#232b26";
+    g.fillRect(0, 0, 512, 128);
+    for (let i = 0; i < 4200; i++) {
+      g.fillStyle = `rgba(255,255,255,${Math.random() * 0.05})`;
+      g.fillRect(Math.random() * 512, Math.random() * 128, 2, 2);
+    }
+    g.fillStyle = "#121714";
+    for (const x of [52, 150, 330, 428]) {
+      for (let s = 0; s < 4; s++) g.fillRect(x, 34 + s * 15, 58, 6);
+    }
+  });
+  const dash = box(
+    W - 0.24,
+    0.5,
+    0.62,
+    new THREE.MeshStandardMaterial({ map: dashTopTex, roughness: 0.92 }),
+    0,
+    1.48,
+    L / 2 - 0.62,
+  );
   dash.castShadow = false;
   body.add(dash);
   const dashFace = plane(W - 0.3, 0.55, dashTexture());
   dashFace.rotation.y = Math.PI; // faces the driver
-  dashFace.position.set(0, 1.66, L / 2 - 0.94);
+  dashFace.position.set(0, 1.52, L / 2 - 0.94);
   body.add(dashFace);
   // engine hump beside driver (typical BD city bus)
   body.add(box(0.85, 0.62, 1.5, interiorMat, 0.45, floorY + 0.31, L / 2 - 1.35));
@@ -628,17 +748,17 @@ export function buildBus(): BusModel {
 
   // steering column + wheel (right-hand drive)
   const steeringTilt = new THREE.Group();
-  steeringTilt.position.set(-0.72, 1.78, L / 2 - 1.28);
+  steeringTilt.position.set(-0.7, 1.62, L / 2 - 1.18);
   steeringTilt.rotation.x = -0.42;
   const steeringWheel = new THREE.Group();
   steeringTilt.add(steeringWheel);
   const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(0.27, 0.028, 10, 36),
-    new THREE.MeshStandardMaterial({ color: 0x1a201d, roughness: 0.6 }),
+    new THREE.TorusGeometry(0.235, 0.025, 10, 36),
+    new THREE.MeshStandardMaterial({ color: 0x1a201d, roughness: 0.48, envMapIntensity: 0.7 }),
   );
   steeringWheel.add(rim);
   for (const a of [Math.PI / 2, Math.PI / 2 + 2.2, Math.PI / 2 - 2.2]) {
-    const spoke = box(0.05, 0.26, 0.03, darkMat, Math.cos(a) * 0.13, Math.sin(a) * 0.13, 0);
+    const spoke = box(0.045, 0.22, 0.03, darkMat, Math.cos(a) * 0.11, Math.sin(a) * 0.11, 0);
     spoke.rotation.z = a - Math.PI / 2;
     steeringWheel.add(spoke);
   }
@@ -649,21 +769,21 @@ export function buildBus(): BusModel {
   hornPad.rotation.x = Math.PI / 2;
   steeringWheel.add(hornPad);
   body.add(steeringTilt);
-  const column = box(0.07, 0.07, 0.55, darkMat, -0.72, 1.66, L / 2 - 1.05);
+  const column = box(0.07, 0.07, 0.55, darkMat, -0.7, 1.52, L / 2 - 0.98);
   column.rotation.x = 0.42;
   body.add(column);
 
   // speedometer needle over the dial drawn in the dash texture.
   // Dash face spans x [-1.1, 1.1]; dial centre in texture u=180/1024.
   const needlePivot = new THREE.Group();
-  needlePivot.position.set(-0.72, 1.66, L / 2 - 0.96);
+  needlePivot.position.set(-0.72, 1.52, L / 2 - 0.96);
   const needle = box(0.016, 0.15, 0.01, new THREE.MeshBasicMaterial({ color: 0xf2b705 }), 0, 0.06, 0);
   needle.castShadow = false;
   needlePivot.add(needle);
   body.add(needlePivot);
 
   // interior route board above windshield, readable from the seat
-  const innerBoard = plane(0.8, 0.21, canvasTex(640, 168, (g) => {
+  const innerBoard = plane(0.62, 0.17, canvasTex(640, 168, (g) => {
     g.fillStyle = DARK;
     g.fillRect(0, 0, 640, 168);
     g.fillStyle = GOLD;
@@ -673,7 +793,7 @@ export function buildBus(): BusModel {
     g.fillText("আলিপুর", 320, 90);
   }));
   innerBoard.rotation.y = Math.PI;
-  innerBoard.position.set(0.82, 2.88, L / 2 - 0.22);
+  innerBoard.position.set(0.86, 2.94, L / 2 - 0.22);
   body.add(innerBoard);
 
   // --- headlights (real spotlights, toggled by daylight) -------------------
