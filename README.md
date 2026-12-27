@@ -74,8 +74,8 @@ begins. Full plan in [REQUIREMENT.md](REQUIREMENT.md).
 |-------|-------|-------|
 | Branding | Domain, logo, icon, identity | ✅ Done |
 | 1a | Real route map data (OpenStreetMap) | ✅ Done, approved 2026-12-27 |
-| 1b | Game scaffold + route in 3D | 🔄 In PR |
-| 1c | Bus, driving, cameras, real BD time | Next |
+| 1b | Game scaffold + route in 3D | ✅ Done, merged |
+| 1c | Bus, driving, cameras, real BD time | 🔄 In PR |
 | 2 | Passengers, schedule, rival race | Planned |
 | 3 | Living street + simulator controls | Planned |
 | 4 | Polish, trip card, launch | Planned |
@@ -122,9 +122,33 @@ pnpm build:all    # build everything
 4. Add the domain `faridpurbussimulator.vabobd.top` and point its DNS
    record to Vercel as instructed in the dashboard.
 
-The game currently renders the approved 13.25 km real route in 3D with
-numbered Bangla stop boards (Phase 1b). Press `1`–`8` to jump to a stop,
-`M` for the whole route. Driving arrives in Phase 1c.
+The game renders the approved 13.25 km real route in 3D with numbered
+Bangla stop boards, and since Phase 1c the bus is drivable: a procedural
+city bus in the brand livery (gold "ফরিদপুর" name board, "আলিপুর" route
+board), a cockpit with a working steering wheel and speedometer, and
+lighting that follows the real Bangladesh clock — headlights, lit windows
+and stars at night.
+
+### Controls (easy mode)
+
+| Key | Action |
+|-----|--------|
+| `W` / `↑` | Accelerate |
+| `S` / `↓` | Brake, then reverse |
+| `A` `D` / `←` `→` | Steer |
+| `Space` | Handbrake |
+| `E` | Open/close the door (only when stopped) |
+| `H` | Horn |
+| `C` | Camera: chase ⇄ cockpit |
+| `M` | Whole-route overview |
+| `1`–`8` | Jump the bus to a stop |
+| `R` | Reset to the nearest stop |
+| `N` | Mute/unmute sound |
+
+Preview/testing URL params: `?autodrive=1` lets the bus drive the route
+itself (stopping at every stop), `?time=21:30` overrides the Bangladesh
+clock for that load, `?camera=cockpit|front`, `?stop=6`, `?lowfx=1` for
+weak GPUs. Without params the game always uses real Asia/Dhaka time.
 
 ## Branding
 

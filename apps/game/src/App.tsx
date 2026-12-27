@@ -1,12 +1,34 @@
 import { useEffect, useRef, useState } from "react";
 import { brand } from "@fbs/brand";
 import { stops, totalDistanceKm, osmAttribution } from "@fbs/game-data";
-import { createScene, type GameScene } from "./scene";
+import { createScene, type GameScene, type HudState } from "./scene";
+import { toBnDigits } from "./daylight";
+
+const initialHud: HudState = {
+  speedKmh: 0,
+  gear: "N",
+  doorOpen: false,
+  cameraMode: "chase",
+  nextStopName: "ভাঙ্গা রাস্তার মোড়",
+  nextStopDistanceM: 0,
+  progress01: 0,
+  clockLabel: "",
+  daypart: "",
+  isNight: false,
+  muted: false,
+  autodrive: false,
+  offroad: false,
+};
+
+function formatDistance(m: number): string {
+  if (m >= 1000) return `${toBnDigits((m / 1000).toFixed(1))} km`;
+  return `${toBnDigits(Math.round(m))} m`;
+}
 
 export default function App() {
   const mountRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<GameScene | null>(null);
-  const [view, setView] = useState("নতুন বাস স্ট্যান্ড");
+  const [hud, setHud] = useState<HudState>(initialHud);
   const [fps, setFps] = useState(0);
 
   useEffect(() => {
@@ -14,7 +36,7 @@ export default function App() {
     const mount = mountRef.current;
     if (!mount) return;
     createScene(mount, {
-      onViewChange: setView,
+      onHud: setHud,
       onFps: setFps,
     }).then((scene) => {
       if (cancelled) scene.dispose();
@@ -27,6 +49,15 @@ export default function App() {
     };
   }, []);
 
+  const cameraLabel =
+    hud.cameraMode === "cockpit"
+      ? "ড্রাইভারের সিট"
+      : hud.cameraMode === "overview"
+        ? "পুরো রুট"
+        : hud.cameraMode === "front"
+          ? "সামনে থেকে"
+          : "বাসের পেছনে";
+
   return (
     <div className="game">
       <div className="canvas" ref={mountRef} />
@@ -37,18 +68,43 @@ export default function App() {
           <div>
             <h1>{brand.nameBn}</h1>
             <p>
-              {brand.nameEn} · Phase 1b — আসল রুট 3D-তে
+              {brand.nameEn} · Phase 1c — বাস চালাও
             </p>
           </div>
         </div>
+
+        <div className="route-box">
+          <div className="next-stop">
+            <span>পরের স্টপ</span>
+            <strong>{hud.nextStopName}</strong>
+            <span className="next-dist">{formatDistance(hud.nextStopDistanceM)}</span>
+          </div>
+          <div className="progress" aria-hidden>
+            <div className="progress-fill" style={{ width: `${hud.progress01 * 100}%` }} />
+            {stops.map((stop, i) => (
+              <span
+                key={stop.order}
+                className="progress-dot"
+                style={{ left: `${(i / (stops.length - 1)) * 100}%` }}
+                title={stop.nameBn}
+              />
+            ))}
+          </div>
+        </div>
+
         <div className="view-box">
-          <span className="view-label">এখন দেখছো</span>
-          <strong>{view}</strong>
-          <span className="fps">{fps} FPS</span>
+          <span className="clock">
+            {hud.isNight ? "🌙" : "☀️"} বাংলাদেশ {hud.clockLabel} · {hud.daypart}
+          </span>
+          <strong>{cameraLabel}</strong>
+          <span className="fps">
+            {fps} FPS{hud.autodrive ? " · অটোড্রাইভ" : ""}
+            {hud.offroad ? " · রাস্তার বাইরে!" : ""}
+          </span>
         </div>
       </header>
 
-      <nav className="hud hud-stops" aria-label="স্টপ">
+      <nav className="hud hud-stops" aria-label="স্টপে যাও">
         {stops.map((stop, i) => (
           <button key={stop.order} onClick={() => sceneRef.current?.goToStop(i)}>
             <span className="num">{stop.order}</span>
@@ -56,14 +112,33 @@ export default function App() {
           </button>
         ))}
         <button className="overview" onClick={() => sceneRef.current?.goOverview()}>
-          পুরো রুট
+          পুরো রুট (M)
+        </button>
+        <button className="overview" onClick={() => sceneRef.current?.toggleCamera()}>
+          ক্যামেরা (C)
+        </button>
+        <button className="overview" onClick={() => sceneRef.current?.toggleMute()}>
+          {hud.muted ? "শব্দ চালু (N)" : "শব্দ বন্ধ (N)"}
         </button>
       </nav>
 
+      <div className="hud hud-dash" aria-live="off">
+        <div className={`door-state ${hud.doorOpen ? "open" : ""}`}>
+          {hud.doorOpen ? "দরজা খোলা" : "দরজা বন্ধ"}
+        </div>
+        <div className="speedo">
+          <span className="speed">{toBnDigits(Math.round(hud.speedKmh))}</span>
+          <span className="speed-unit">km/h</span>
+          <span className={`gear gear-${hud.gear}`}>{hud.gear}</span>
+        </div>
+      </div>
+
       <footer className="hud hud-bottom">
         <span>
-          মোট রুট {totalDistanceKm.toFixed(2)} km · mouse টেনে ঘোরাও, scroll-এ zoom ·{" "}
-          <kbd>1</kbd>–<kbd>8</kbd> স্টপ, <kbd>M</kbd> পুরো রুট
+          <kbd>W</kbd>/<kbd>S</kbd> চালাও/ব্রেক · <kbd>A</kbd>/<kbd>D</kbd> স্টিয়ারিং ·{" "}
+          <kbd>Space</kbd> হ্যান্ডব্রেক · <kbd>E</kbd> দরজা · <kbd>H</kbd> হর্ন · <kbd>C</kbd>{" "}
+          ক্যামেরা · <kbd>R</kbd> কাছের স্টপে ফেরো · <kbd>1</kbd>–<kbd>8</kbd> স্টপে যাও · মোট
+          রুট {totalDistanceKm.toFixed(2)} km
         </span>
         <span className="attribution">{osmAttribution}</span>
       </footer>
