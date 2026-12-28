@@ -1193,7 +1193,7 @@ export function buildEnvironment(args: EnvArgs): Environment {
           variant: Math.floor(rnd() * FACADE_VARIANTS.length),
         });
         occupy(pos.x, pos.z, Math.max(w, d) * 0.5);
-        colliders.push({ x: pos.x, z: pos.z, r: Math.min(7.5, Math.max(w, d) * 0.4) });
+        colliders.push({ x: pos.x, z: pos.z, r: Math.min(4.8, Math.max(w, d) * 0.3) });
       }
     }
   }
